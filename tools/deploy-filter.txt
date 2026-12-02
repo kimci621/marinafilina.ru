@@ -1,0 +1,15 @@
+# Что выкладывается на хостинг (rsync -f "merge ..."). Всё остальное не уходит и на сервере не удаляется.
++ /index.html
++ /work/***
++ /images/***
++ /*.js
++ /styles.css
++ /favicon.ico
++ /favicon.svg
++ /favicon-120x120.png
++ /apple-touch-icon.png
++ /robots.txt
++ /sitemap.xml
++ /llms.txt
++ /.htaccess
+- *

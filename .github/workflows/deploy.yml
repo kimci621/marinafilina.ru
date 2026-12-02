@@ -1,0 +1,45 @@
+# Пуш в master -> проверка сборки -> выкладка на SpaceWeb по SSH (rsync).
+# Секреты репозитория: SSH_USER, SSH_PASSWORD. Хост и папка сайта ниже.
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HOST: marinafilina.ru
+      TARGET: /home/a/ar4kimyand/public_html/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # HTML собран из content.js и закоммичен? Иначе на сайт уйдёт старая версия
+      - name: Проверить сборку
+        run: node tools/build.js --check
+
+      - name: Выложить
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          sudo apt-get install -y -qq sshpass
+          mkdir -p ~/.ssh
+          # ключ сервера закреплён: подмена хоста оборвёт деплой, а не отдаст ему пароль
+          echo "marinafilina.ru ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBSTfNGFnG9RMP0mY0oGxGjJIsV5ZrO5zZEjg29wyrVk" > ~/.ssh/known_hosts
+          # только файлы сайта; --delete трогает лишь то, что попадает под эти правила,
+          # чужие файлы в public_html (подтверждения Вебмастера и т.п.) не удаляются
+          sshpass -e rsync -rlvz --delete \
+            -e "ssh -o StrictHostKeyChecking=yes -o PreferredAuthentications=keyboard-interactive,password -o PubkeyAuthentication=no" \
+            -f "merge tools/deploy-filter.txt" \
+            ./ "$SSH_USER@$HOST:$TARGET"

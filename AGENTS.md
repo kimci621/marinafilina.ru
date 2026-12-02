@@ -16,8 +16,11 @@ Repo: `https://github.com/kimci621/marinafilina.ru.git`, ветка `master`.
 - GSAP 3.12.7 + ScrollTrigger, Lenis 1.1.18 — подключены через CDN прямо в HTML (`<script>` теги),
   версии запинены. Не менять на другой стек анимации.
 - Шрифт — Geologica (см. `--font` в `styles.css`), Google Fonts, начертания 400–800. До октября 2026 был Inter.
-- Хостинг SpaceWeb. Выкладываются собранные файлы из корня репозитория; `templates/` и `tools/`
-  закрыты правилом в `.htaccess` (403). Способ выкладки (git pull или загрузка файлов) — ?
+- Хостинг SpaceWeb, папка сайта `/home/a/ar4kimyand/public_html`. Деплой автоматический: пуш в `master` →
+  GitHub Actions (`.github/workflows/deploy.yml`) проверяет `build.js --check` и заливает rsync по SSH
+  (логин и пароль в секретах репозитория `SSH_USER`, `SSH_PASSWORD`). Что уходит на сервер — список
+  в `tools/deploy-filter.txt`; новый файл в корне сайта надо добавить туда. Файлы на сервере вне списка
+  (подтверждения Вебмастера и т.п.) деплой не трогает.
 
 ## Дизайн-язык
 
