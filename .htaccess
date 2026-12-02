@@ -3,6 +3,22 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 
+# Временные зонды: что Apache за nginx видит про https. Удалить после проверки
+RewriteCond %{HTTPS} =on
+RewriteRule ^probe-https-on$ /robots.txt? [R=302,L]
+RewriteCond %{ENV:HTTPS} =on
+RewriteRule ^probe-env-https-on$ /robots.txt? [R=302,L]
+RewriteCond %{SERVER_PORT} =443
+RewriteRule ^probe-port-443$ /robots.txt? [R=302,L]
+RewriteCond %{HTTP:X-Forwarded-Proto} =https
+RewriteRule ^probe-xfp-https$ /robots.txt? [R=302,L]
+RewriteCond %{HTTP:X-Forwarded-Proto} =http
+RewriteRule ^probe-xfp-http$ /robots.txt? [R=302,L]
+
+# http -> https: только когда nginx явно передал, что запрос пришёл по http, так цикла быть не может
+RewriteCond %{HTTP:X-Forwarded-Proto} =http
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 # Схему пишем явно: за nginx Apache может считать запрос http и увести на http://
 # Хостинг на Apache 2.2: флага QSD нет, query string сбрасывает «?» в конце адреса
 
