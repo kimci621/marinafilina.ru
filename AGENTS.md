@@ -1,19 +1,23 @@
 # AGENTS.md — гайд для AI-агентов по этому репозиторию
 
 Сайт-визитка бренд-дизайнера **Марины Филиной** (псевдоним **WithArt**).
-Реальный клиентский проект, деплоится на Vercel как статический сайт.
+Реальный клиентский проект, статический сайт на хостинге SpaceWeb (Apache за nginx, `.htaccess` работает).
 
 Repo: `https://github.com/kimci621/marinafilina.ru.git`, ветка `master`.
 
 ## Стек и ограничения
 
-- Vanilla HTML/CSS/JS. **Без сборки, без npm, без фреймворка.** Не предлагать React/Vite/бандлер —
+- Vanilla HTML/CSS/JS. **Без npm, без фреймворка, без бандлера.** Не предлагать React/Vite/бандлер —
   это осознанный выбор, не пробел.
+- Единственный шаг сборки — `node tools/build.js` (Node без зависимостей, с декабря 2026 ради SEO):
+  раскладывает `content.js` по шаблонам `templates/*.html` в готовый HTML, чтобы поисковики
+  и нейросети видели текст без JS. После любой правки `content.js` или шаблонов — пересобрать
+  и закоммитить результат. `node tools/build.js --check` падает, если собранные файлы устарели.
 - GSAP 3.12.7 + ScrollTrigger, Lenis 1.1.18 — подключены через CDN прямо в HTML (`<script>` теги),
   версии запинены. Не менять на другой стек анимации.
 - Шрифт — Geologica (см. `--font` в `styles.css`), Google Fonts, начертания 400–800. До октября 2026 был Inter.
-- Деплой на Vercel: **Framework Preset = Other** (No Framework), Build Command и Output Directory
-  пустые (или Output = `.`). Root Directory `./`.
+- Хостинг SpaceWeb. Выкладываются собранные файлы из корня репозитория; `templates/` и `tools/`
+  закрыты правилом в `.htaccess` (403). Способ выкладки (git pull или загрузка файлов) — ?
 
 ## Дизайн-язык
 
@@ -33,11 +37,15 @@ Repo: `https://github.com/kimci621/marinafilina.ru.git`, ветка `master`.
 
 | Файл | Что делает |
 |---|---|
-| `content.js` | **Единственное место для правки контента.** Все тексты, ссылки, соцсети, проекты — здесь (`window.SITE_CONTENT`). HTML не трогаем ради текста. |
+| `content.js` | **Единственное место для правки контента.** Все тексты, ссылки, соцсети, проекты — здесь (`window.SITE_CONTENT`). HTML не трогаем ради текста. У проекта есть `seoTitle` — `<title>` страницы кейса. |
+| `tools/build.js` | Сборка: `templates/*.html` + `content.js` → `index.html`, `work/<slug>/index.html`, `sitemap.xml`, `llms.txt`. Здесь же вся разметка секций, SEO-шапка (title, description, canonical, og) и Schema.org JSON-LD. |
+| `templates/index.html`, `templates/project.html` | Каркасы страниц: пустые контейнеры с `id` и метка `<!--SEO-->`. Пути к файлам от корня (`/styles.css`). |
+| `index.html`, `work/<slug>/index.html`, `sitemap.xml`, `llms.txt` | **Собираются `tools/build.js`, руками не править.** |
+| `.htaccess`, `robots.txt`, `favicon.*`, `apple-touch-icon.png` | Редиректы (www → без www, старые `project.html?slug=` → `/work/<slug>/`), правила для роботов, иконки. |
 | `brand-mark.js` | SVG-метка «MF», переиспользуется в шапке/футере/странице кейса/favicon. |
 | `shared.js` | Общее для обеих страниц: блок контактов (почта + «Скопировать», Telegram, телефон) и запасной показ контента, если GSAP/Lenis не загрузились с CDN. |
-| `index.html` / `main.js` / `styles.css` | Главная страница. `main.js` рендерит DOM из `content.js` (`renderNav`, `renderHero`, `renderWork`, `renderAbout`, `renderContact`, `renderFooter`), потом запускает прелоадер → hero-анимацию → Lenis/ScrollTrigger. |
-| `project.html` / `project.js` | Страница кейса, `project.html?slug=<slug>`. Читает `slug` из URL, ищет проект в `C.work.projects`, рендерит галерею и «следующие проекты». |
+| `main.js` / `styles.css` | Поведение главной поверх готового HTML: смена проектов в hero, карусель обложек, копирование почты, прелоадер → hero-анимация → Lenis/ScrollTrigger. Разметку не строит. |
+| `project.js` | Поведение страницы кейса `/work/<slug>/`: пропорции ячеек галереи по загруженным кадрам, копирование почты, анимации. |
 | `images/projects/<slug>/` | Фото проектов, см. раздел «Фото» ниже. |
 | `images/og-image.png` | og:image для шаринга. |
 | `images/about/marina.webp` | Фото Марины в блоке «Обо мне». |
@@ -104,8 +112,9 @@ document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-vi
 ## Локальный запуск
 
 ```bash
+node tools/build.js
 python3 -m http.server 8791
-# http://localhost:8791
+# http://localhost:8791, кейс: http://localhost:8791/work/fittin/
 ```
 
 Порт не принципиален, `8791` — то, что обычно свободно в этом окружении.
@@ -120,7 +129,8 @@ python3 -m http.server 8791
 ## Чего не делать
 
 - Не переписывать на фреймворк/бандлер.
-- Не трогать HTML ради правки текста — весь текст в `content.js`.
+- Не трогать HTML ради правки текста — весь текст в `content.js`, потом `node tools/build.js`.
+- Не править собранные `index.html` и `work/` руками — перезапишутся при сборке.
 - Не добавлять тени/скругления/градиенты — конфликт с Aicher/Ulm-языком.
 - Не пушить без явного подтверждения пользователя.
 - Не оставлять временные файлы (`mobile-test.html` и т.п.) в репозитории после тестов.

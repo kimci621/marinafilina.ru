@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YCX4JZYMS0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YCX4JZYMS0');
+</script>
+<!--SEO-->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-120x120.png" sizes="120x120" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<a href="#top" class="skip-link">Перейти к содержимому</a>
+
+<div class="cursor-line cursor-line--v" id="cursorV" aria-hidden="true"></div>
+<div class="cursor-line cursor-line--h" id="cursorH" aria-hidden="true"></div>
+<div class="cursor-label" id="cursorLabel" aria-hidden="true">C01 / R01</div>
+
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader__mark" id="preloaderMark"></div>
+  <div class="preloader__track"><div class="preloader__fill" id="preloaderFill"></div></div>
+</div>
+
+<header class="nav">
+  <a href="#top" class="nav__logo" id="navLogo"></a>
+  <nav class="nav__links" id="navLinks"></nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="grid-guides grid-guides--numbered" id="heroGrid" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="hero__text">
+      <h1 class="hero__title" id="heroTitle"></h1>
+      <p class="hero__sub" id="heroSub" data-reveal></p>
+      <a href="#work" class="hero__scroll" id="heroScroll">
+        <span aria-hidden="true"></span>
+        <span id="heroScrollLabel"></span>
+      </a>
+    </div>
+    <a class="project-card hero__reel" id="heroReel" data-cursor-label="ОТКРЫТЬ"></a>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip__track" id="stripTrack"></div>
+  </div>
+
+  <section class="work" id="work">
+    <div class="eyebrow" data-reveal>
+      <span class="eyebrow__index" id="workIndex"></span>
+      <h2 class="eyebrow__label" id="workLabel"></h2>
+      <span class="eyebrow__rule"></span>
+    </div>
+    <p class="work__intro" id="workIntro" data-reveal></p>
+    <div class="work__grid" id="workGrid"></div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="eyebrow" data-reveal>
+      <span class="eyebrow__index" id="aboutIndex"></span>
+      <span class="eyebrow__label" id="aboutLabel"></span>
+      <span class="eyebrow__rule"></span>
+    </div>
+
+    <div class="about__grid">
+      <aside class="about__profile" data-reveal>
+        <span id="aboutPhoto" hidden></span>
+        <h3 id="aboutName"></h3>
+        <p class="about__role" id="aboutRole"></p>
+        <p class="about__agencies-label" id="aboutAgenciesLabel"></p>
+        <ul class="about__agencies" id="aboutAgencies"></ul>
+        <p class="about__agencies-note" id="aboutAgenciesNote"></p>
+      </aside>
+
+      <div class="about__main">
+        <h2 class="section-title" id="aboutTitle" data-reveal></h2>
+        <div class="about__lead" id="aboutLead" data-reveal></div>
+        <h3 class="about__steps-title" id="stepsTitle" data-reveal></h3>
+        <ol class="process__list" id="processList"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="terms" id="terms">
+    <div class="eyebrow" data-reveal>
+      <span class="eyebrow__index" id="termsIndex"></span>
+      <span class="eyebrow__label" id="termsLabel"></span>
+      <span class="eyebrow__rule"></span>
+    </div>
+
+    <div class="terms__grid">
+      <div class="terms__price" data-reveal>
+        <h2 class="section-title" id="termsTitle"></h2>
+        <div id="termsOffers"></div>
+      </div>
+      <dl class="terms__list" id="termsList" data-reveal></dl>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="eyebrow" data-reveal>
+      <span class="eyebrow__index" id="contactIndex"></span>
+      <span class="eyebrow__label" id="contactLabel"></span>
+      <span class="eyebrow__rule"></span>
+    </div>
+    <h2 class="section-title" id="contactTitle" data-reveal></h2>
+    <p class="contact__subtitle" id="contactSubtitle" data-reveal></p>
+    <div class="contact__actions" id="contactActions"></div>
+    <div class="contact__social" id="contactSocial" data-reveal></div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p id="footerCopyright"></p>
+  <p id="footerCredit"></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="/content.js"></script>
+<script src="/brand-mark.js"></script>
+<script src="/shared.js"></script>
+<script src="/main.js"></script>
+</body>
+</html>

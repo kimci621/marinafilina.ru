@@ -1,6 +1,6 @@
 # Марина Филина / WithArt — сайт-визитка
 
-Vanilla HTML/CSS/JS + GSAP/Lenis, без сборки. Стиль — Отль Айхер/Ульмская школа
+Vanilla HTML/CSS/JS + GSAP/Lenis, без бандлера (HTML собирает `node tools/build.js`). Стиль — Отль Айхер/Ульмская школа
 (модульная сетка, единый гротеск, плоские сигнальные цвета). Собран на основе
 скилла `awwwards-portfolio`.
 
@@ -10,6 +10,7 @@ Vanilla HTML/CSS/JS + GSAP/Lenis, без сборки. Стиль — Отль �
 ## Запуск
 
 ```bash
+node tools/build.js   # собрать HTML из content.js
 python3 -m http.server 8000
 # http://localhost:8000
 ```
@@ -18,8 +19,9 @@ python3 -m http.server 8000
 
 - `content.js` — весь контент сайта (тексты, ссылки, проекты, контакты). Правки контента — только здесь.
 - `brand-mark.js` — SVG-метка «MF» (переиспользуется в шапке, футере, странице проекта, favicon).
-- `index.html` / `main.js` / `styles.css` — главная страница.
-- `project.html` / `project.js` — страница кейса (`project.html?slug=<slug>`), рендерится из `content.js`.
+- `tools/build.js` — сборка: `templates/*.html` + `content.js` → `index.html`, `work/<slug>/index.html`, `sitemap.xml`, `llms.txt`.
+- `main.js` / `styles.css` — поведение и стили главной.
+- `project.js` — поведение страницы кейса (`/work/<slug>/`).
 - `images/projects/<slug>/` — сюда кладутся фото проектов.
 - `images/og-image.png` — картинка для превью при шаринге (og:image).
 
@@ -30,7 +32,7 @@ python3 -m http.server 8000
 - `covers` — 3 квадратных обложки (`images/projects/<slug>/cover-1.webp` …), крутятся
   на карточке проекта на главной раз в 5 секунд с пиксельным переходом справа налево
   (см. `setupCoverCycle` в `main.js`); на наведении карточка останавливается.
-- `photos` — вся галерея кейса на странице проекта (`project.html`), элементы вида
+- `photos` — вся галерея кейса на странице проекта (`/work/<slug>/`), элементы вида
   `{ src, mobile? }`: `src` — десктопный кадр, `mobile` (если есть) — вертикальная
   версия того же кадра, показывается через `<picture>`/`<source>` на ширине ≤720px.
 

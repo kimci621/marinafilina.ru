@@ -1,5 +1,5 @@
 /* Awwwards-portfolio (Aicher/Ulm-system direction) — Марина Филина / WithArt.
-   Весь контент рендерится из content.js (window.SITE_CONTENT), в HTML — только каркас.
+   Разметка собирается заранее (tools/build.js), здесь только поведение поверх готового HTML.
    Grid-calibration preloader, Lenis+GSAP scroll, drafting-crosshair cursor, scroll reveals. */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -7,26 +7,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const pad = (n) => String(n).padStart(2, '0');
-  const { contactActionsHTML, bindCopyButton, showWithoutMotion } = window.SITE_SHARED;
+  const { bindCopyButton, showWithoutMotion } = window.SITE_SHARED;
 
-  // ---- render: content.js -> DOM ----
+  // картинка в HTML начинает грузиться до скрипта: ошибка могла уже случиться
   function attachPhotoFallback(img) {
+    if (img.complete && !img.naturalWidth) { img.style.display = 'none'; return; }
     img.addEventListener('error', () => { img.style.display = 'none'; }, { once: true });
-  }
-
-  function renderMeta() {
-    document.title = C.meta.title;
-    const desc = document.querySelector('meta[name="description"]');
-    if (desc) desc.setAttribute('content', C.meta.description);
-  }
-
-  function renderNav() {
-    const logo = document.getElementById('navLogo');
-    logo.innerHTML = `${window.BRAND_MARK_SVG}<span>${C.brand.name}</span>`;
-    const links = document.getElementById('navLinks');
-    links.innerHTML = C.nav.links.map((l) =>
-      `<a href="${l.href}" class="${l.cta ? 'nav__cta' : ''}" data-cursor-label="${l.cursorLabel}">${l.label}</a>`
-    ).join('');
   }
 
   // ---- навигация: подсвечиваем раздел, который пересекает середину экрана ----
@@ -47,97 +33,36 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.keys(linkFor).forEach((id) => observer.observe(document.getElementById(id)));
   }
 
-  function renderHero() {
-    const title = document.getElementById('heroTitle');
-    title.innerHTML = C.hero.lines.map((line) => {
-      const words = line.map((w) => {
-        const text = typeof w === 'string' ? w : w.text;
-        const cls = typeof w === 'object' && w.accent ? 'word accent-word' : 'word';
-        const inner = typeof w === 'object' && w.accent ? `<span class="accent">${text}</span>` : text;
-        return `<span class="${cls}">${inner}</span>`;
-      }).join(' ');
-      return `<span class="line">${words}</span>`;
-    }).join('\n');
-    document.getElementById('heroSub').textContent = C.hero.sub;
-    document.getElementById('heroScrollLabel').textContent = C.hero.scrollLabel;
-    renderHeroReel();
-  }
-
   // ---- hero: работы в первом экране, по очереди все проекты тем же пиксельным переходом ----
-  function renderHeroReel() {
+  function setupHeroReel() {
     const projects = C.work.projects;
     const reel = document.getElementById('heroReel');
-    reel.innerHTML = `
-      <div class="project-card__image">
-        <img class="project-card__photo" data-fallback src="${projects[0].covers[0]}" alt="">
-        <span class="project-card__mark"></span>
-      </div>
-      <div class="project-card__meta"><span class="hero__reel-index"></span><b></b><p></p></div>`;
     const box = reel.querySelector('.project-card__image');
     const img = reel.querySelector('img');
     attachPhotoFallback(img);
     const show = (i) => {
       const p = projects[i];
-      reel.href = `project.html?slug=${p.slug}`;
+      reel.href = `/work/${p.slug}/`;
       box.className = `project-card__image project-card__image--${p.color}`;
       img.style.display = '';
-      img.src = p.covers[0];
+      img.src = `/${p.covers[0]}`;
       img.alt = p.title;
       reel.querySelector('.hero__reel-index').textContent = `${p.index} / ${pad(projects.length)}`;
       reel.querySelector('b').textContent = p.title;
       reel.querySelector('p').textContent = p.subtitle;
     };
-    show(0);
     setupCoverCycle(reel, projects.length, show);
   }
 
-  function renderStrip() {
-    const track = document.getElementById('stripTrack');
-    const items = C.strip.map((s) => `<span>${s}</span><span class="tick">/</span>`).join('');
-    track.innerHTML = items + items; // дублируем для бесшовной прокрутки
-  }
-
-  function renderWork() {
-    document.getElementById('workIndex').textContent = C.work.eyebrowIndex;
-    document.getElementById('workLabel').textContent = C.work.eyebrowLabel;
-    document.getElementById('workIntro').textContent = C.work.intro;
+  function setupWork() {
     const grid = document.getElementById('workGrid');
     const projects = C.work.projects;
-    grid.innerHTML = projects.map((p) => {
-      return `
-      <article class="project-card" data-reveal>
-        <a href="project.html?slug=${p.slug}" data-cursor-label="ОТКРЫТЬ">
-          <div class="project-card__image project-card__image--${p.color}">
-            <img class="project-card__photo" data-fallback src="${p.covers[0]}" alt="" loading="lazy">
-            <span class="project-card__index">${p.index}</span>
-            <span class="project-card__mark"></span>
-          </div>
-          <div class="project-card__meta">
-            <h3>${p.title}</h3>
-            <p>${p.subtitle}</p>
-          </div>
-        </a>
-      </article>`;
-    }).join('') + `
-      <article class="project-card project-card--cta" data-reveal>
-        <a href="#contact" data-cursor-label="НАПИСАТЬ">
-          <div class="project-card__image">
-            <span class="project-card__index">P.${pad(projects.length + 1)}</span>
-            <span class="project-card__mark"></span>
-            <span class="cta-slots" aria-hidden="true">${projects.map((p) => `<span class="project-card__image--${p.color}"></span>`).join('')}<span></span></span>
-          </div>
-          <div class="project-card__meta">
-            <h3>${C.work.cta.title}</h3>
-            <p><span class="cta-link">${C.work.cta.linkText}</span>${C.work.cta.suffix}</p>
-          </div>
-        </a>
-      </article>` + ((projects.length + 1) % 2 === 1 ? '<div class="project-card__spacer" aria-hidden="true"></div>' : '');
     grid.querySelectorAll('img[data-fallback]').forEach(attachPhotoFallback);
     grid.querySelectorAll('.project-card').forEach((card, i) => {
       const p = projects[i];
       if (!p) return;
       const img = card.querySelector('.project-card__photo');
-      setupCoverCycle(card, p.covers.length, (k) => { img.src = p.covers[k]; });
+      setupCoverCycle(card, p.covers.length, (k) => { img.src = `/${p.covers[k]}`; });
     });
   }
 
@@ -201,79 +126,10 @@ document.addEventListener('DOMContentLoaded', () => {
     schedule();
   }
 
-  function renderAbout() {
-    const A = C.about;
-    document.getElementById('aboutIndex').textContent = A.eyebrowIndex;
-    document.getElementById('aboutLabel').textContent = A.eyebrowLabel;
-    document.getElementById('aboutTitle').textContent = A.title;
-    document.getElementById('aboutLead').innerHTML = A.lead.map((p) => `<p>${p}</p>`).join('');
-
-    document.getElementById('aboutPhoto').outerHTML =
-      `<img class="about__photo" src="${A.photo.src}" alt="${A.photo.alt}" width="640" height="640" loading="lazy">`;
-    attachPhotoFallback(document.querySelector('.about__photo'));
-    document.getElementById('aboutName').textContent = A.profile.name;
-    document.getElementById('aboutRole').textContent = A.profile.role;
-    document.getElementById('aboutAgenciesLabel').textContent = A.profile.agenciesLabel;
-    document.getElementById('aboutAgencies').innerHTML = A.profile.agencies.map((a) =>
-      `<li><strong>${a.name}</strong><span>${a.years}</span></li>`
-    ).join('');
-    document.getElementById('aboutAgenciesNote').textContent = A.profile.agenciesNote;
-
-    document.getElementById('stepsTitle').textContent = A.stepsTitle;
-    document.getElementById('processList').innerHTML = A.steps.map((s, i) => `
-      <li data-reveal>
-        <span class="process__num">${pad(i + 1)}</span>
-        <div><p class="process__action">${s.action}</p><p class="process__result">${s.result}</p></div>
-      </li>`).join('');
-  }
-
-  function renderTerms() {
-    const T = C.terms;
-    document.getElementById('termsIndex').textContent = T.eyebrowIndex;
-    document.getElementById('termsLabel').textContent = T.eyebrowLabel;
-    document.getElementById('termsTitle').textContent = T.title;
-    document.getElementById('termsOffers').innerHTML = T.offers.map((o) => `
-      <div class="terms__offer">
-        <span class="terms__price-label">${o.label}</span>
-        <strong class="terms__price-value">${o.value}</strong>
-        <span class="terms__price-unit">${o.unit}</span>
-        <p class="terms__price-note">${o.note}</p>
-      </div>`).join('');
-    document.getElementById('termsList').innerHTML = T.rows.map((r) =>
-      `<div><dt>${r.label}</dt><dd>${r.text}</dd></div>`
-    ).join('');
-  }
-
-  function renderContact() {
-    document.getElementById('contactIndex').textContent = C.contact.eyebrowIndex;
-    document.getElementById('contactLabel').textContent = C.contact.eyebrowLabel;
-    document.getElementById('contactTitle').textContent = C.contact.title;
-    document.getElementById('contactSubtitle').textContent = C.contact.subtitle;
-    const actions = document.getElementById('contactActions');
-    actions.innerHTML = contactActionsHTML(C.contact);
-    bindCopyButton(actions, C.contact);
-    document.getElementById('contactSocial').innerHTML =
-      `<span class="contact__social-label">${C.contact.socialsLabel}</span>` +
-      C.contact.socials.map((s) =>
-        `<a href="${s.href}" target="_blank" rel="noopener" data-cursor-label="ОТКРЫТЬ">${s.label}</a>`
-      ).join('');
-  }
-
-  function renderFooter() {
-    document.getElementById('footerCopyright').textContent = C.footer.copyright;
-    document.getElementById('footerCredit').innerHTML =
-      C.footer.credit.replace(/@\S+/, `<a href="${C.footer.creditHref}" target="_blank" rel="noopener">$&</a>`);
-  }
-
-  renderMeta();
-  renderNav();
-  renderHero();
-  renderStrip();
-  renderWork();
-  renderAbout();
-  renderTerms();
-  renderContact();
-  renderFooter();
+  attachPhotoFallback(document.querySelector('.about__photo'));
+  setupHeroReel();
+  setupWork();
+  bindCopyButton(document.getElementById('contactActions'), C.contact);
   setupNavCurrent();
 
   // CDN с GSAP/Lenis не загрузился: показываем контент без анимаций, а не пустой прелоадер

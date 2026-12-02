@@ -35,10 +35,10 @@ web
 
 ## Capabilities and Constraints
 
-- Две страницы: главная (`index.html`) и страница кейса (`project.html?slug=<slug>`).
+- Две страницы: главная (`/`) и страница кейса (`/work/<slug>/`).
 - Весь контент только в `content.js`. HTML ради текста не правится.
-- Vanilla HTML/CSS/JS без сборки, GSAP + ScrollTrigger и Lenis через CDN с запиненными версиями. Переход на фреймворк или бандлер не предлагать.
-- Деплой: Vercel, статический сайт.
+- Vanilla HTML/CSS/JS без бандлера (одна команда `node tools/build.js`), GSAP + ScrollTrigger и Lenis через CDN с запиненными версиями. Переход на фреймворк или бандлер не предлагать.
+- Хостинг: SpaceWeb, статический сайт; HTML собирает `node tools/build.js` из `content.js`.
 - 5 проектов с жёсткой связкой проект ↔ фирменный цвет (`a`–`e`), подробности в `AGENTS.md`.
 
 ## Brand Commitments

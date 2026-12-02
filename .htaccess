@@ -2,3 +2,18 @@
 RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+# Схему пишем явно: за nginx Apache может считать запрос http и увести на http://
+
+# Старые адреса кейсов project.html?slug=<slug> -> /work/<slug>/
+RewriteCond %{QUERY_STRING} (?:^|&)slug=([a-z0-9-]+)
+RewriteRule ^project\.html$ https://%{HTTP_HOST}/work/%1/ [R=301,L,QSD]
+RewriteRule ^project\.html$ https://%{HTTP_HOST}/#work [R=301,L,NE,QSD]
+
+# Дубли: /index.html -> /, /work/<slug>/index.html и /work/<slug> -> /work/<slug>/
+RewriteCond %{THE_REQUEST} \s/+((?:work/[a-z0-9-]+/)?)index\.html[\s?]
+RewriteRule ^ https://%{HTTP_HOST}/%1 [R=301,L]
+RewriteRule ^work/([a-z0-9-]+)$ https://%{HTTP_HOST}/work/$1/ [R=301,L]
+
+# Исходники сборки наружу не отдаём
+RewriteRule ^(templates|tools)/ - [F,L]
