@@ -3,19 +3,8 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 
-# Временные зонды: что Apache за nginx видит про https. Удалить после проверки
-RewriteCond %{HTTPS} =on
-RewriteRule ^probe-https-on$ /robots.txt? [R=302,L]
-RewriteCond %{ENV:HTTPS} =on
-RewriteRule ^probe-env-https-on$ /robots.txt? [R=302,L]
-RewriteCond %{SERVER_PORT} =443
-RewriteRule ^probe-port-443$ /robots.txt? [R=302,L]
-RewriteCond %{HTTP:X-Forwarded-Proto} =https
-RewriteRule ^probe-xfp-https$ /robots.txt? [R=302,L]
-RewriteCond %{HTTP:X-Forwarded-Proto} =http
-RewriteRule ^probe-xfp-http$ /robots.txt? [R=302,L]
-
-# http -> https: только когда nginx явно передал, что запрос пришёл по http, так цикла быть не может
+# http -> https по заголовку от nginx. %{HTTPS} тут не годится: Apache за nginx всегда видит его off,
+# правило из справки SpaceWeb («RewriteCond %{HTTPS} off») зациклило бы сайт (проверено 02.12.2026)
 RewriteCond %{HTTP:X-Forwarded-Proto} =http
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
